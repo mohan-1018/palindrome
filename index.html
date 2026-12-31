@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Palindrome Checker — Interactive Visualizer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #10b981;
+      --danger: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    main {
+      width: 100%;
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 0.98rem; line-height: 1.5; }
+
+    .card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      margin-bottom: 20px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+    }
+    .btn-chip {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-chip:hover { color: var(--text); border-color: var(--accent); }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .result-banner {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-banner.show { display: flex; }
+    .result-banner.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .result-banner.no {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .viz-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viz-panel h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .stack-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+      justify-content: flex-start;
+      align-items: stretch;
+      border: 2px dashed rgba(56, 189, 248, 0.25);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 10px;
+      min-height: 120px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .stack-item {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 700;
+      animation: popIn 0.2s ease;
+    }
+
+    .char-stream {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 1.15rem;
+      word-break: break-all;
+      line-height: 1.6;
+      color: var(--text);
+      padding: 10px;
+      background: rgba(11, 17, 32, 0.6);
+      border-radius: 8px;
+      min-height: 48px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .meta-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .meta-box .label { font-size: 0.75rem; color: var(--muted); }
+    .meta-box .value { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-family: monospace; color: var(--accent); }
+
+    @keyframes popIn {
+      from { transform: translateY(-6px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>📚 Stack Palindrome Checker</span>
+      <span class="badge">LIFO • O(n)</span>
+    </div>
+    <a href="https://github.com/mohan-1018/palindrome" style="color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600;">View Source ↗</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Check Palindromes Using a Stack</h1>
+      <p>Every character is <strong>pushed</strong> onto a LIFO stack, then <strong>popped</strong> off in reverse order to compare against the original string.</p>
+    </section>
+
+    <section class="card">
+      <div class="input-row">
+        <input type="text" id="textInput" placeholder="Enter a word or phrase (e.g. madam, Race Car)" maxlength="60" />
+        <button class="btn-primary" id="checkBtn">Check &amp; Visualize</button>
+      </div>
+
+      <div class="options">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="ignoreCase" checked />
+          Ignore case, spaces &amp; punctuation
+        </label>
+        <div class="chips">
+          <span>Try:</span>
+          <button class="btn-chip" data-sample="madam">madam</button>
+          <button class="btn-chip" data-sample="Race Car">Race Car</button>
+          <button class="btn-chip" data-sample="12321">12321</button>
+          <button class="btn-chip" data-sample="hello">hello</button>
+        </div>
+      </div>
+
+      <div id="resultBanner" class="result-banner">
+        <span id="resultText"></span>
+        <span id="resultCompare" style="font-family: monospace; font-size: 0.88rem;"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="viz-grid">
+        <div class="viz-panel">
+          <h3>1. Original (Processed)</h3>
+          <div class="char-stream" id="origDisplay">—</div>
+        </div>
+        <div class="viz-panel">
+          <h3>2. Stack (Push → LIFO Order)</h3>
+          <div class="stack-col" id="stackCol">
+            <span style="color: var(--muted); font-size: 0.82rem; text-align:center; margin:auto;">Stack empty</span>
+          </div>
+        </div>
+        <div class="viz-panel">
+          <h3>3. Reversed (Popped Output)</h3>
+          <div class="char-stream" id="revDisplay">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="meta-grid">
+      <div class="meta-box">
+        <div class="label">Time Complexity</div>
+        <div class="value">O(n)</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Space Complexity</div>
+        <div class="value">O(n)</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Data Structure</div>
+        <div class="value">Stack (LIFO)</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Characters Checked</div>
+        <div class="value" id="charCount">0</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built by <a href="https://github.com/mohan-1018">Mohanram C (@mohan-1018)</a> • Python &amp; Interactive Web Visualizer
+  </footer>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const ignoreCase = document.getElementById("ignoreCase");
+    const checkBtn = document.getElementById("checkBtn");
+    const origDisplay = document.getElementById("origDisplay");
+    const revDisplay = document.getElementById("revDisplay");
+    const stackCol = document.getElementById("stackCol");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultText = document.getElementById("resultText");
+    const resultCompare = document.getElementById("resultCompare");
+    const charCount = document.getElementById("charCount");
+
+    function normalize(str) {
+      return ignoreCase.checked ? str.toLowerCase().replace(/[^a-z0-9]/g, "") : str;
+    }
+
+    let animTimer = null;
+
+    function runCheck() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
+
+      const raw = textInput.value.trim();
+      const processed = normalize(raw);
+
+      if (!processed) {
+        resultBanner.className = "result-banner";
+        origDisplay.textContent = "—";
+        revDisplay.textContent = "—";
+        stackCol.innerHTML = '<span style="color: var(--muted); font-size: 0.82rem; text-align:center; margin:auto;">Enter a word or phrase above</span>';
+        charCount.textContent = "0";
+        return;
+      }
+
+      origDisplay.textContent = processed;
+      revDisplay.textContent = "";
+      stackCol.innerHTML = "";
+      resultBanner.className = "result-banner";
+      charCount.textContent = String(processed.length);
+
+      // Build stack and animate push then pop
+      const stack = [];
+      const delay = processed.length > 20 ? 45 : 110;
+      let phase = "push";
+      let i = 0;
+      let reversed = "";
+
+      animTimer = setInterval(() => {
+        if (phase === "push") {
+          const ch = processed[i];
+          stack.push(ch);
+          const item = document.createElement("div");
+          item.className = "stack-item";
+          item.textContent = `[${i}] ${ch}`;
+          stackCol.appendChild(item);
+          i += 1;
+          if (i >= processed.length) {
+            phase = "pop";
+          }
+        } else {
+          if (stack.length === 0) {
+            clearInterval(animTimer);
+            animTimer = null;
+            const isPal = processed === reversed;
+            resultBanner.className = `result-banner show ${isPal ? "ok" : "no"}`;
+            resultText.textContent = isPal
+              ? `✅ "${raw}" is a Palindrome!`
+              : `❌ "${raw}" is NOT a Palindrome.`;
+            resultCompare.textContent = `${processed} ${isPal ? "===" : "!=="} ${reversed}`;
+            return;
+          }
+          const popped = stack.pop();
+          reversed += popped;
+          revDisplay.textContent = reversed;
+          if (stackCol.lastElementChild) {
+            stackCol.removeChild(stackCol.lastElementChild);
+          }
+        }
+      }, delay);
+    }
+
+    checkBtn.addEventListener("click", runCheck);
+    textInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runCheck();
+    });
+
+    document.querySelectorAll(".btn-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        textInput.value = btn.getAttribute("data-sample");
+        runCheck();
+      });
+    });
+  </script>
+</body>
+</html>
