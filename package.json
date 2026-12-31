@@ -1,0 +1,16 @@
+{
+  "name": "palindrome-checker",
+  "version": "1.0.0",
+  "description": "Palindrome checker using stack (LIFO) with web UI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/api_test.js",
+    "cli": "node cli.js",
+    "stack-gen": "node stack_generator.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
